@@ -1,21 +1,27 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem; // MIGRATED: New Input System namespace
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.InputSystem; // MIGRATED: New Input System namespace
 
 public class MainManager : MonoBehaviour
 {
+    public static MainManager Instance;
+
+
     public Brick BrickPrefab;
     public int LineCount = 6;
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text highScoreText;
     public GameObject GameOverText;
 
     private bool m_Started = false;
     private int m_Points;
+    private int m_HighScore;
 
     private bool m_GameOver = false;
 
@@ -26,6 +32,15 @@ public class MainManager : MonoBehaviour
     void Awake()
     {
         m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");
+
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     // MIGRATED: enable the action while the component is active
@@ -81,6 +96,22 @@ public class MainManager : MonoBehaviour
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
         }
+    }
+
+    [System.Serializable]
+    class SaveData
+    {
+        public string userName;
+    }
+
+    public void HighScore(int score)
+    {
+        m_HighScore += score;
+        if (m_Points > score)
+        {
+            
+        }
+        highScoreText.text = $"High Score : {m_HighScore}";
     }
 
     void AddPoint(int point)
