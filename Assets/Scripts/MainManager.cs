@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem; // MIGRATED: New Input System namespace
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using static UnityEngine.Analytics.IAnalytic;
 
 public class MainManager : MonoBehaviour
 {
@@ -19,9 +21,12 @@ public class MainManager : MonoBehaviour
     public Text highScoreText;
     public GameObject GameOverText;
 
+    //public TMP_InputField userName;
+    public Text userNameText;
+
     private bool m_Started = false;
     private int m_Points;
-    private int m_HighScore;
+    //private int m_HighScore;
 
     private bool m_GameOver = false;
 
@@ -38,6 +43,7 @@ public class MainManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+        
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
@@ -91,8 +97,10 @@ public class MainManager : MonoBehaviour
         }
         else if (m_GameOver)
         {
+            LoadHighScore();
             if (m_LaunchAction.WasPressedThisFrame()) // MIGRATED: was Input.GetKeyDown(KeyCode.Space)
             {
+                m_GameOver = false;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
         }
@@ -101,17 +109,34 @@ public class MainManager : MonoBehaviour
     [System.Serializable]
     class SaveData
     {
-        public string userName;
+        public int m_HighScore;
     }
 
-    public void HighScore(int score)
+    public void SaveHighScore()
     {
-        m_HighScore += score;
-        if (m_Points > score)
+        SaveData data = new SaveData();
+        //data.m_HighScore = m_HighScore;
+
+        string json = JsonUtility.ToJson(data);
+
+        File.WriteAllText(Application.persistentDataPath + "/savefile.json", json);
+    }
+
+    public void LoadHighScore()
+    {
+        string path = Application.persistentDataPath + "/savefile.json";
+        if (File.Exists(path))
         {
-            
+            string json = File.ReadAllText(path);
+            SaveData data = JsonUtility.FromJson<SaveData>(json);
+
+            userNameText.text = $"Name: {NameManager.Instance.userName}"; //MenuUIHandler.UserName()
+            if (m_Points > data.m_HighScore)
+            {
+                m_Points = data.m_HighScore;
+                highScoreText.text = $"High Score: {data.m_HighScore}";
+            }
         }
-        highScoreText.text = $"High Score : {m_HighScore}";
     }
 
     void AddPoint(int point)
