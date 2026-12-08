@@ -36,17 +36,9 @@ public class MainManager : MonoBehaviour
     // MIGRATED: bind the Space key as a button action
     void Awake()
     {
-        m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");
-
-        if (Instance != null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        
+        m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");   
 
         Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     // MIGRATED: enable the action while the component is active
@@ -78,6 +70,7 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+        userNameText.text = $"Name: {NameManager.Instance.playerNameText}";
     }
 
     private void Update()
@@ -97,6 +90,7 @@ public class MainManager : MonoBehaviour
         }
         else if (m_GameOver)
         {
+            SaveHighScore();
             LoadHighScore();
             if (m_LaunchAction.WasPressedThisFrame()) // MIGRATED: was Input.GetKeyDown(KeyCode.Space)
             {
@@ -110,12 +104,14 @@ public class MainManager : MonoBehaviour
     class SaveData
     {
         public int m_HighScore;
+        public string m_HighScoreName;
     }
 
     public void SaveHighScore()
     {
         SaveData data = new SaveData();
-        //data.m_HighScore = m_HighScore;
+        data.m_HighScore = m_Points;
+        data.m_HighScoreName = NameManager.Instance.playerNameText;
 
         string json = JsonUtility.ToJson(data);
 
@@ -130,10 +126,11 @@ public class MainManager : MonoBehaviour
             string json = File.ReadAllText(path);
             SaveData data = JsonUtility.FromJson<SaveData>(json);
 
-            userNameText.text = $"Name: {NameManager.Instance.userName}"; //MenuUIHandler.UserName()
+            //userNameText.text = $"Name: {NameManager.Instance.playerNameText}"; //MenuUIHandler.UserName()
+            highScoreText.text = $"High Score: {data.m_HighScoreName} : {data.m_HighScore}";
             if (m_Points > data.m_HighScore)
             {
-                m_Points = data.m_HighScore;
+                data.m_HighScore = m_Points;
                 highScoreText.text = $"High Score: {data.m_HighScore}";
             }
         }

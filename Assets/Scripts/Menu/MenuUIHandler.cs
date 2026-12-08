@@ -5,19 +5,14 @@ using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
-
+using static UnityEngine.Analytics.IAnalytic;
+using UnityEditor.Overlays;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
 
 public class MenuUIHandler : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
     public void UserName(TMP_InputField name)
     {
         NameManager.Instance.userName = name;
@@ -25,13 +20,8 @@ public class MenuUIHandler : MonoBehaviour
 
     public void StartNew()
     {
+        NameManager.Instance.SaveName();
         SceneManager.LoadScene(1);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     public void Exit()

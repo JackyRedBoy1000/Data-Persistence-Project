@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class NameManager : MonoBehaviour
@@ -8,7 +9,7 @@ public class NameManager : MonoBehaviour
     public static NameManager Instance;
 
     public TMP_InputField userName;
-    //public Text userNameText;
+    public string playerNameText;
 
     void Awake()
     {
@@ -22,15 +23,8 @@ public class NameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void SaveName()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        playerNameText = userName.text;
     }
 }
